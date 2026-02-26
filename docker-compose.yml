@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: mso_data_postgres
+    environment:
+      POSTGRES_USER: mso_user
+      POSTGRES_PASSWORD: mso_password
+      POSTGRES_DB: mso_data
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mso_user -d mso_data"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mso_network
+
+  # Optional: PGAdmin for database management UI
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: mso_data_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - mso_network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/misc/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  mso_network:
+    driver: bridge

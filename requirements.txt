@@ -1,0 +1,44 @@
+# Web Scraping
+scrapy==2.11.0
+beautifulsoup4==4.12.3
+lxml==5.1.0
+requests==2.31.0
+robotexclusionrulesparser==1.7.1
+
+# PDF & Document Processing
+PyPDF2==3.0.1
+pdfplumber==0.10.3
+pymupdf==1.23.8
+python-docx==1.1.0
+openpyxl==3.1.2
+python-magic==0.4.27
+
+# Text Processing & Chunking
+langchain==0.1.0
+tiktoken==0.5.2
+
+# LLM APIs
+openai==1.6.1
+anthropic==0.8.1
+
+# Database
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.25
+pgvector==0.2.4
+alembic==1.13.1
+
+# GraphQL API
+strawberry-graphql==0.217.1
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Utilities
+python-dotenv==1.0.0
+tenacity==8.2.3
+tqdm==4.66.1
+ratelimit==2.2.1
+
+# Logging
+loguru==0.7.2
