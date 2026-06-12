@@ -2,6 +2,26 @@
 
 A weekend project to scrape Missoula County and City government data, build a RAG system with vector embeddings, and expose it via a GraphQL API.
 
+## Current Status (paused)
+
+This project is **paused**, not finished. Here's what actually exists:
+
+- ✅ **Scraper works** (`scraper/`) — has collected ~2.2GB / 1,568 documents
+  (HTML pages + PDFs) from missoulacounty.gov, ci.missoula.mt.us, and other
+  Missoula-area government sites into `data/raw/` (gitignored, local only).
+- ⚠️ **Scrape is incomplete** — the city site crawl was cut off by a 6-hour
+  timeout, not a real failure. See [`CLAUDE.md`](./CLAUDE.md) for details and
+  the plan to re-run it with more storage.
+- ❌ **RAG pipeline, document processor, embeddings, and GraphQL API are not
+  implemented** (`api/`, `processor/`, `embedder/`, `migrations/` are empty
+  stubs). The architecture/quick-start below describes the *original plan*,
+  not the current state.
+
+For the full picture — why the scrape stopped early, and the future
+direction (extracting structured insights like financial data and business
+opportunities from the scraped documents instead of a plain RAG/file
+browser) — see [`CLAUDE.md`](./CLAUDE.md).
+
 ## Overview
 
 This system collects all government documents (city plans, council meeting minutes, PDFs, etc.) from Missoula County and City websites, processes them into searchable chunks with vector embeddings, and provides a GraphQL API for querying with semantic understanding.
