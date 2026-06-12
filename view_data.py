@@ -22,7 +22,7 @@ def main():
 
         if not docs:
             print("\n⚠️  No documents found. Have you run the scraper yet?")
-            print("   Try: scrapy crawl missoula_county -s CLOSESPIDER_PAGECOUNT=5")
+            print("   Try: python run_scraper_production.py county")
             return
 
         for i, doc in enumerate(docs, 1):
@@ -30,13 +30,19 @@ def main():
             print(f"    🔗 URL: {doc.url}")
             print(f"    📅 Type: {doc.document_type}")
             print(f"    ⏰ Scraped: {doc.created_at}")
-            print(f"    📝 Text Length: {len(doc.content) if doc.content else 0} chars")
-            print(f"    🏷️  Tags: {', '.join(doc.meta.get('tags', []) if doc.meta else [])}")
 
-            # Show first 200 chars of content
-            if doc.content:
-                preview = doc.content[:200].replace('\n', ' ')
-                print(f"    Preview: {preview}...")
+            # Show local file path if available
+            if doc.meta and doc.meta.get('local_html_path'):
+                print(f"    📁 Local: data/raw/{doc.meta.get('local_html_path')}")
+
+            # Show tags and downloaded files
+            tags = ', '.join(doc.meta.get('tags', []) if doc.meta else [])
+            if tags:
+                print(f"    🏷️  Tags: {tags}")
+
+            files = doc.meta.get('downloaded_files', []) if doc.meta else []
+            if files:
+                print(f"    📎 Files: {len(files)} downloaded")
 
         print("\n" + "=" * 100)
         print(f"✅ Total: {len(docs)} documents | View in PGAdmin at http://localhost:5050")

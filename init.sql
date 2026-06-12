@@ -11,8 +11,6 @@ CREATE TABLE IF NOT EXISTS documents (
     title TEXT NOT NULL,
     document_type VARCHAR(100),
     published_date TIMESTAMP,
-    content TEXT,
-    raw_html TEXT,
     meta JSONB,
     scraped_at TIMESTAMP DEFAULT NOW(),
     created_at TIMESTAMP DEFAULT NOW(),

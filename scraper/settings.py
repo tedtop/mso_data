@@ -94,6 +94,7 @@ DOWNLOADER_MIDDLEWARES = {
 
 ITEM_PIPELINES = {
     "scraper.pipelines.DuplicateCheckPipeline": 300,
+    "scraper.pipelines.LocalMirrorPipeline": 350,
     "scraper.pipelines.FileDownloadPipeline": 400,
     "scraper.pipelines.DataCleaningPipeline": 500,
     "scraper.pipelines.DatabaseStoragePipeline": 600,

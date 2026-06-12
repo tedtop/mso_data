@@ -1,9 +1,10 @@
 """
-Scrapy Pipelines for data processing, file downloads, and database storage.
+Scrapy Pipelines for data processing, file downloads, database storage, and local mirroring.
 """
 
 import os
 import hashlib
+import csv
 from urllib.parse import urlparse
 from datetime import datetime
 from typing import Set, Optional
@@ -22,6 +23,81 @@ from shared.models import Document
 
 
 logger = logging.getLogger(__name__)
+
+
+class LocalMirrorPipeline:
+    """
+    Save all HTML and document metadata to local filesystem, mirroring website structure.
+    Creates nested directories matching URL structure and maintains a CSV index.
+    """
+
+    def __init__(self):
+        self.base_path = os.path.abspath("data/raw")
+        self.mapping_file = os.path.join(self.base_path, "url_mapping.csv")
+        os.makedirs(self.base_path, exist_ok=True)
+
+        # Initialize CSV with headers if it doesn't exist
+        if not os.path.exists(self.mapping_file):
+            with open(self.mapping_file, "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["original_url", "local_path", "domain", "document_type", "title", "timestamp"])
+
+    def process_item(self, item, spider):
+        """Save HTML and create mapping."""
+        adapter = ItemAdapter(item)
+        url = adapter.get("url")
+        html_content = adapter.get("html_content")
+
+        if not url or not html_content:
+            return item
+
+        try:
+            # Parse URL to create nested directory structure
+            parsed = urlparse(url)
+            domain = parsed.netloc
+            path_parts = parsed.path.strip("/").split("/")
+
+            # Create directory structure: data/raw/domain/path/to/page/
+            dir_path = os.path.join(self.base_path, domain, *path_parts[:-1] if path_parts[:-1] else [])
+            os.makedirs(dir_path, exist_ok=True)
+
+            # Determine filename
+            if path_parts and path_parts[-1]:
+                filename = path_parts[-1]
+                if not filename.endswith(".html"):
+                    filename += ".html"
+            else:
+                filename = "index.html"
+
+            # Full file path
+            file_path = os.path.join(dir_path, filename)
+
+            # Save HTML file
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(html_content)
+
+            # Calculate relative path for mapping
+            relative_path = os.path.relpath(file_path, self.base_path)
+
+            # Append to CSV mapping
+            with open(self.mapping_file, "a", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow([
+                    url,
+                    relative_path,
+                    domain,
+                    adapter.get("document_type", "page"),
+                    adapter.get("title", ""),
+                    datetime.utcnow().isoformat()
+                ])
+
+            logger.info(f"Saved: {url} → {relative_path}")
+            adapter["local_html_path"] = relative_path
+
+        except Exception as e:
+            logger.error(f"Error saving local mirror for {url}: {e}")
+
+        return item
 
 
 class DuplicateCheckPipeline:
@@ -173,17 +249,12 @@ class DatabaseStoragePipeline:
                     title=adapter.get("title"),
                     document_type=adapter.get("document_type"),
                     published_date=adapter.get("published_date"),
-                    content=adapter.get("text_content"),
-                    raw_html=adapter.get("html_content"),
                     meta={
                         "source_domain": adapter.get("source_domain"),
-                        "page_language": adapter.get("page_language"),
-                        "file_type": adapter.get("file_type"),
-                        "parent_url": adapter.get("parent_url"),
                         "section": adapter.get("section"),
                         "tags": adapter.get("tags", []),
                         "downloaded_files": adapter.get("files", []),
-                        "is_pdf": adapter.get("is_pdf", False),
+                        "local_html_path": adapter.get("local_html_path"),
                     },
                 )
 

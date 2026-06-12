@@ -24,8 +24,6 @@ class Document(Base):
     title = Column(Text, nullable=False)
     document_type = Column(String(100), index=True)
     published_date = Column(TIMESTAMP, index=True)
-    content = Column(Text)
-    raw_html = Column(Text)
     meta = Column(JSON, index=True)
     scraped_at = Column(TIMESTAMP, default=datetime.utcnow)
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
